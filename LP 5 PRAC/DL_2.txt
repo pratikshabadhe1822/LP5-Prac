@@ -1,0 +1,57 @@
+import numpy as np
+
+from tensorflow.keras.datasets import imdb
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+# Load Dataset
+(X_train, y_train), (X_test, y_test) = imdb.load_data(num_words=5000)
+
+# Convert text into numbers
+X_train_new = np.zeros((len(X_train), 5000))
+X_test_new = np.zeros((len(X_test), 5000))
+
+for i, sequence in enumerate(X_train):
+    X_train_new[i, sequence] = 1
+
+for i, sequence in enumerate(X_test):
+    X_test_new[i, sequence] = 1
+
+# Build DNN Model
+model = Sequential()
+
+model.add(Dense(64, activation='relu', input_shape=(5000,)))
+model.add(Dense(32, activation='relu'))
+model.add(Dense(16, activation='relu'))
+model.add(Dense(1, activation='sigmoid'))
+
+# Compile Model
+model.compile(
+    optimizer='adam',
+    loss='binary_crossentropy',
+    metrics=['accuracy']
+)
+
+# Train Model
+history = model.fit(
+    X_train_new,
+    y_train,
+    epochs=5,
+    batch_size=16,
+    validation_split=0.2,
+    verbose=1
+)
+
+# Evaluate Model
+loss, accuracy = model.evaluate(
+    X_test_new,
+    y_test
+)
+
+print("\nLoss:", loss)
+print("Accuracy:", accuracy)
+
+# Predictions
+y_pred = model.predict(X_test_new)
+
+print(y_pred[:5])
